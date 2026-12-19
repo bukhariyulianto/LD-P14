@@ -1,0 +1,1162 @@
+<!DOCTYPE html>
+<html lang="id" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Modul 14: Digital Learning Media Development | PAI STIT Ad-Da'wah</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        emeraldBrand: {
+                            50: '#ecfdf5',
+                            100: '#d1fae5',
+                            500: '#10b981',
+                            600: '#059669',
+                            700: '#047857',
+                            900: '#064e3b',
+                        },
+                        goldBrand: {
+                            400: '#fbbf24',
+                            500: '#f59e0b',
+                            600: '#d97706',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Tone.js untuk Sound Effect Proporsional (Tanpa URL Eksternal) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.min.js"></script>
+    <style>
+        /* Memastikan aplikasi tidak memiliki scroll pada body */
+        html, body {
+            height: 100dvh;
+            width: 100vw;
+            overflow: hidden;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Animasi perpindahan slide yang halus */
+        .slide-content {
+            animation: fadeSlideIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes fadeSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(12px) scale(0.99);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        /* Scrollbar sangat tipis hanya untuk area internal kartu jika layar sangat kecil (misal HP lama) */
+        .inner-scroll {
+            overflow-y: auto;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(16, 185, 129, 0.3) transparent;
+        }
+        .inner-scroll::-webkit-scrollbar {
+            width: 4px;
+        }
+        .inner-scroll::-webkit-scrollbar-thumb {
+            background-color: rgba(16, 185, 129, 0.3);
+            border-radius: 999px;
+        }
+
+        /* Subtle pattern background */
+        .bg-pattern {
+            background-image: radial-gradient(rgba(16, 185, 129, 0.12) 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+        .dark .bg-pattern {
+            background-image: radial-gradient(rgba(52, 211, 153, 0.08) 1px, transparent 1px);
+        }
+    </style>
+</head>
+<body class="bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 transition-colors duration-300 flex flex-col justify-between bg-pattern select-none">
+
+    <!-- HEADER NAVIGASI ATAS -->
+    <header class="flex-none h-14 px-4 sm:px-6 flex items-center justify-between bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 z-20">
+        <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-700 flex items-center justify-center text-white shadow-sm">
+                <i data-lucide="book-open-check" class="w-4 h-4"></i>
+            </div>
+            <div class="leading-tight">
+                <h1 class="text-xs sm:text-sm font-bold tracking-tight text-slate-900 dark:text-white">Literasi Digital • PAI VII</h1>
+                <p class="text-[10px] sm:text-xs text-emerald-600 dark:text-emerald-400 font-medium">STIT Ad-Da'wah Rangkasbitung</p>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+            <!-- Toggle Daftar Isi / Menu -->
+            <button id="btnMenu" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-emerald-100 dark:hover:bg-emerald-900/40 text-slate-600 dark:text-slate-300 transition" title="Daftar Bab">
+                <i data-lucide="layout-grid" class="w-4 h-4"></i>
+            </button>
+            <!-- Toggle Sound Effect -->
+            <button id="btnSound" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-emerald-100 dark:hover:bg-emerald-900/40 text-emerald-600 dark:text-emerald-400 transition" title="Efek Suara">
+                <i data-lucide="volume-2" id="soundIcon" class="w-4 h-4"></i>
+            </button>
+            <!-- Toggle Dark Mode -->
+            <button id="btnTheme" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-amber-100 dark:hover:bg-slate-700 text-slate-600 dark:text-amber-400 transition" title="Mode Gelap/Terang">
+                <i data-lucide="moon" id="themeIcon" class="w-4 h-4"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- PROGRESS BAR -->
+    <div class="flex-none w-full h-1 bg-slate-200 dark:bg-slate-800">
+        <div id="progressBar" class="h-full bg-gradient-to-r from-emerald-500 to-teal-400 transition-all duration-300" style="width: 7%;"></div>
+    </div>
+
+    <!-- MAIN CONTENT AREA (Tanpa Scroll Halaman, Hanya Card Terfokus) -->
+    <main class="flex-1 flex items-center justify-center p-3 sm:p-5 overflow-hidden relative">
+        <!-- Wadah Slide -->
+        <div id="slideContainer" class="w-full max-w-4xl h-full max-h-[640px] bg-white dark:bg-slate-900 rounded-3xl shadow-xl shadow-slate-200/60 dark:shadow-black/40 border border-slate-200/80 dark:border-slate-800 flex flex-col overflow-hidden relative">
+            <!-- Konten Dinamis di-render lewat JS -->
+        </div>
+
+        <!-- Overlay Drawer Daftar Bab -->
+        <div id="tocOverlay" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-40 hidden items-center justify-center p-4">
+            <div class="bg-white dark:bg-slate-900 w-full max-w-lg rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl p-5 flex flex-col max-h-[85dvh]">
+                <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100 dark:border-slate-800">
+                    <div class="flex items-center gap-2">
+                        <i data-lucide="list-ordered" class="w-5 h-5 text-emerald-600 dark:text-emerald-400"></i>
+                        <h2 class="font-bold text-base">Daftar Slide & Bab</h2>
+                    </div>
+                    <button id="btnCloseToc" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+                <div id="tocList" class="grid grid-cols-1 sm:grid-cols-2 gap-2 inner-scroll pr-1">
+                    <!-- Item TOC diisi otomatis oleh JS -->
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- FOOTER KONTROL NAVIGASI BAWAH -->
+    <footer class="flex-none h-16 px-4 sm:px-6 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 flex items-center justify-between z-20">
+        <button id="btnPrev" class="flex items-center gap-1.5 px-4 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 disabled:opacity-40 disabled:pointer-events-none text-slate-700 dark:text-slate-200 font-semibold text-sm transition active:scale-95">
+            <i data-lucide="chevron-left" class="w-4 h-4"></i>
+            <span class="hidden sm:inline">Sebelumnya</span>
+        </button>
+
+        <div class="flex flex-col items-center">
+            <span id="slideCounter" class="text-xs font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 px-3 py-1 rounded-full border border-emerald-200 dark:border-emerald-800/60">
+                1 / 15
+            </span>
+            <span class="text-[10px] text-slate-400 dark:text-slate-500 mt-0.5 hidden sm:block">Gunakan tombol panah atau geser layar</span>
+        </div>
+
+        <button id="btnNext" class="flex items-center gap-1.5 px-4 py-2.5 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 disabled:opacity-40 disabled:pointer-events-none text-white font-semibold text-sm shadow-md shadow-emerald-600/20 transition active:scale-95">
+            <span class="hidden sm:inline">Selanjutnya</span>
+            <i data-lucide="chevron-right" class="w-4 h-4"></i>
+        </button>
+    </footer>
+
+    <script>
+        /**
+         * SISTEM AUDIO PROPORSIONAL (Tone.js)
+         * Tidak menggunakan file eksternal, aman & ringan
+         */
+        let soundEnabled = true;
+        let audioInitialized = false;
+        let synth, softSynth;
+
+        function initAudio() {
+            if (audioInitialized) return;
+            try {
+                Tone.start();
+                synth = new Tone.PolySynth(Tone.Synth, {
+                    oscillator: { type: "triangle" },
+                    envelope: { attack: 0.01, decay: 0.12, sustain: 0.05, release: 0.25 },
+                    volume: -14
+                }).toDestination();
+
+                softSynth = new Tone.MembraneSynth({
+                    pitchDecay: 0.03,
+                    octaves: 2,
+                    volume: -20
+                }).toDestination();
+                audioInitialized = true;
+            } catch (e) {
+                console.warn("Audio context ditunda hingga interaksi user.");
+            }
+        }
+
+        function playSound(type) {
+            if (!soundEnabled) return;
+            initAudio();
+            if (!audioInitialized) return;
+
+            const now = Tone.now();
+            switch (type) {
+                case 'next':
+                    synth.triggerAttackRelease("E5", "32n", now);
+                    break;
+                case 'prev':
+                    synth.triggerAttackRelease("C5", "32n", now);
+                    break;
+                case 'click':
+                    softSynth.triggerAttackRelease("C3", "32n", now);
+                    break;
+                case 'correct':
+                    synth.triggerAttackRelease(["C5", "E5", "G5"], "16n", now);
+                    break;
+                case 'wrong':
+                    synth.triggerAttackRelease(["F3", "E3"], "16n", now);
+                    break;
+                case 'toggle':
+                    synth.triggerAttackRelease("A4", "64n", now);
+                    break;
+            }
+        }
+
+        /**
+         * DATA MODUL INTERAKTIF (14 Slide Padat, Terstruktur & Interaktif)
+         */
+        const slidesData = [
+            // SLIDE 1: COVER
+            {
+                badge: "Pertemuan 14 • Modul Interaktif",
+                title: "Digital Learning Media Development",
+                icon: "sparkles",
+                html: `
+                    <div class="flex flex-col items-center justify-center text-center h-full px-4 sm:px-10 py-6">
+                        <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-3xl bg-gradient-to-br from-emerald-500 to-teal-700 text-white flex items-center justify-center shadow-xl shadow-emerald-500/25 mb-5">
+                            <i data-lucide="layers" class="w-9 h-9 sm:w-10 sm:h-10"></i>
+                        </div>
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300 text-xs font-bold mb-3">
+                            <i data-lucide="graduation-cap" class="w-3.5 h-3.5"></i> Prodi PAI • Semester VII
+                        </span>
+                        <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight mb-3">
+                            Digital Learning Media<br><span class="text-emerald-600 dark:text-emerald-400">Development</span>
+                        </h2>
+                        <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 max-w-xl mb-6 leading-relaxed">
+                            Merancang materi PAI menjadi ekosistem belajar digital yang bernilai pedagogis, mudah diakses, berlandaskan nilai Islam, dan siap diuji sebagai <strong>Produk V1</strong>.
+                        </p>
+                        <div class="grid grid-cols-3 gap-2.5 sm:gap-4 w-full max-w-lg mb-6">
+                            <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700">
+                                <div class="text-lg font-extrabold text-emerald-600 dark:text-emerald-400">10 Bab</div>
+                                <div class="text-[11px] text-slate-500 dark:text-slate-400">Ringkas & Padat</div>
+                            </div>
+                            <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700">
+                                <div class="text-lg font-extrabold text-amber-500">5 Media</div>
+                                <div class="text-[11px] text-slate-500 dark:text-slate-400">Terintegrasi</div>
+                            </div>
+                            <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700">
+                                <div class="text-lg font-extrabold text-teal-600 dark:text-teal-400">V1</div>
+                                <div class="text-[11px] text-slate-500 dark:text-slate-400">Siap Praktik</div>
+                            </div>
+                        </div>
+                        <button onclick="goToSlide(1)" class="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow-lg shadow-emerald-600/30 transition active:scale-95">
+                            Mulai Belajar <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                `
+            },
+            // SLIDE 2: DESKRIPSI & CAPAIAN
+            {
+                badge: "A & B • Deskripsi & Capaian",
+                title: "Mengapa Mahasiswa PAI Perlu Menguasai Ini?",
+                icon: "target",
+                html: `
+                    <div class="flex flex-col h-full justify-between gap-4">
+                        <div class="bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/70 dark:border-emerald-800/60 p-4 rounded-2xl">
+                            <p class="text-xs sm:text-sm text-emerald-900 dark:text-emerald-200 leading-relaxed">
+                                <strong>Esensi:</strong> Pengembangan media digital bukan sekadar mengubah buku menjadi PDF atau membuat slide penuh animasi. Media wajib dirancang berdasarkan <strong>kebutuhan siswa, tujuan belajar, substansi Islam yang sahih, kemudahan akses, dan kemandirian belajar.</strong>
+                            </p>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 flex-1">
+                            <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 flex flex-col justify-center">
+                                <div class="w-7 h-7 rounded-lg bg-emerald-100 dark:bg-emerald-900/50 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mb-2 font-bold text-xs">1–3</div>
+                                <h4 class="font-bold text-xs sm:text-sm mb-1">Konsep & E-Modul</h4>
+                                <p class="text-[11px] sm:text-xs text-slate-600 dark:text-slate-400">Menjelaskan prinsip, karakteristik media, dan menyusun e-modul PAI sederhana.</p>
+                            </div>
+                            <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 flex flex-col justify-center">
+                                <div class="w-7 h-7 rounded-lg bg-blue-100 dark:bg-blue-900/50 text-blue-600 dark:text-blue-400 flex items-center justify-center mb-2 font-bold text-xs">4–6</div>
+                                <h4 class="font-bold text-xs sm:text-sm mb-1">Video, Slide & Evaluasi</h4>
+                                <p class="text-[11px] sm:text-xs text-slate-600 dark:text-slate-400">Membuat video sistematis, presentasi interaktif, kuis digital, dan worksheet.</p>
+                            </div>
+                            <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 flex flex-col justify-center">
+                                <div class="w-7 h-7 rounded-lg bg-amber-100 dark:bg-amber-900/50 text-amber-600 dark:text-amber-400 flex items-center justify-center mb-2 font-bold text-xs">7–9</div>
+                                <h4 class="font-bold text-xs sm:text-sm mb-1">Integrasi & Produk V1</h4>
+                                <p class="text-[11px] sm:text-xs text-slate-600 dark:text-slate-400">Menggabungkan media, menerapkan aksesibilitas, dan merilis prototipe V1.</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-center gap-2 text-[11px] sm:text-xs font-semibold text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800/80 py-2.5 px-4 rounded-xl">
+                            <i data-lucide="info" class="w-4 h-4 text-emerald-500 flex-none"></i>
+                            <span>Target Akhir Pertemuan 14: Menghasilkan <strong>1 Produk Pembelajaran Digital V1</strong>.</span>
+                        </div>
+                    </div>
+                `
+            },
+            // SLIDE 3: BAB I - KONSEP & PERBEDAAN
+            {
+                badge: "Bab I • Konsep Dasar",
+                title: "Materi Digital vs Media Pembelajaran Digital",
+                icon: "git-compare",
+                html: `
+                    <div class="flex flex-col h-full justify-between gap-4">
+                        <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300">
+                            Teknologi hanyalah <strong>sarana</strong>, bukan tujuan utama. Perbedaan utama antara file digital biasa dan media pembelajaran terletak pada <strong>fungsi pedagogis</strong>.
+                        </p>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 flex-1">
+                            <!-- Kiri: Materi Digital -->
+                            <div class="p-4 rounded-2xl bg-rose-50/70 dark:bg-rose-950/25 border border-rose-200 dark:border-rose-900/50 flex flex-col">
+                                <div class="flex items-center gap-2 text-rose-700 dark:text-rose-400 font-bold text-sm mb-3">
+                                    <i data-lucide="file-x" class="w-5 h-5"></i> Materi Digital (Pasif)
+                                </div>
+                                <ul class="space-y-2 text-xs sm:text-sm text-slate-700 dark:text-slate-300 flex-1">
+                                    <li class="flex items-start gap-2"><span class="text-rose-500 font-bold">•</span> PDF berisi 20 halaman teks padat.</li>
+                                    <li class="flex items-start gap-2"><span class="text-rose-500 font-bold">•</span> PowerPoint 30 slide satu arah.</li>
+                                    <li class="flex items-start gap-2"><span class="text-rose-500 font-bold">•</span> Video 15 menit tanpa alur jelas.</li>
+                                    <li class="flex items-start gap-2"><span class="text-rose-500 font-bold">•</span> Dokumen Word berisi daftar soal.</li>
+                                </ul>
+                                <div class="mt-3 text-[11px] font-semibold text-rose-600 dark:text-rose-400 bg-rose-100/70 dark:bg-rose-900/40 px-3 py-1.5 rounded-lg text-center">
+                                    Hanya menyediakan informasi
+                                </div>
+                            </div>
+
+                            <!-- Kanan: Media Pembelajaran Digital -->
+                            <div class="p-4 rounded-2xl bg-emerald-50/80 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/60 flex flex-col">
+                                <div class="flex items-center gap-2 text-emerald-700 dark:text-emerald-400 font-bold text-sm mb-3">
+                                    <i data-lucide="check-circle-2" class="w-5 h-5"></i> Media Pembelajaran (Aktif)
+                                </div>
+                                <ul class="space-y-2 text-xs sm:text-sm text-slate-700 dark:text-slate-300 flex-1">
+                                    <li class="flex items-start gap-2"><span class="text-emerald-500 font-bold">•</span> E-modul: tujuan, materi, aktivitas & evaluasi.</li>
+                                    <li class="flex items-start gap-2"><span class="text-emerald-500 font-bold">•</span> Presentasi interaktif mengajak berpikir.</li>
+                                    <li class="flex items-start gap-2"><span class="text-emerald-500 font-bold">•</span> Video terstruktur dengan alur belajar.</li>
+                                    <li class="flex items-start gap-2"><span class="text-emerald-500 font-bold">•</span> Kuis dengan umpan balik langsung.</li>
+                                </ul>
+                                <div class="mt-3 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300 bg-emerald-100 dark:bg-emerald-900/50 px-3 py-1.5 rounded-lg text-center">
+                                    Membantu terjadinya proses belajar
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `
+            },
+            // SLIDE 4: BAB I - 5 PRINSIP & RUMUS BERPIKIR
+            {
+                badge: "Bab I • 5 Prinsip Emas",
+                title: "Lima Prinsip Pengembangan Media",
+                icon: "compass",
+                html: `
+                    <div class="flex flex-col h-full justify-between gap-3">
+                        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+                            <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-center">
+                                <i data-lucide="flag" class="w-5 h-5 mx-auto text-emerald-500 mb-1.5"></i>
+                                <div class="text-xs font-bold mb-1">1. Purpose</div>
+                                <div class="text-[10px] text-slate-500 dark:text-slate-400">Tujuan belajar jelas</div>
+                            </div>
+                            <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-center">
+                                <i data-lucide="shield-check" class="w-5 h-5 mx-auto text-blue-500 mb-1.5"></i>
+                                <div class="text-xs font-bold mb-1">2. Accuracy</div>
+                                <div class="text-[10px] text-slate-500 dark:text-slate-400">Konten benar & valid</div>
+                            </div>
+                            <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-center">
+                                <i data-lucide="zap" class="w-5 h-5 mx-auto text-amber-500 mb-1.5"></i>
+                                <div class="text-xs font-bold mb-1">3. Engagement</div>
+                                <div class="text-[10px] text-slate-500 dark:text-slate-400">Melibatkan siswa aktif</div>
+                            </div>
+                            <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-center">
+                                <i data-lucide="accessibility" class="w-5 h-5 mx-auto text-purple-500 mb-1.5"></i>
+                                <div class="text-xs font-bold mb-1">4. Accessibility</div>
+                                <div class="text-[10px] text-slate-500 dark:text-slate-400">Ramah semua perangkat</div>
+                            </div>
+                            <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-center col-span-2 sm:col-span-1">
+                                <i data-lucide="mouse-pointer-click" class="w-5 h-5 mx-auto text-teal-500 mb-1.5"></i>
+                                <div class="text-xs font-bold mb-1">5. Usability</div>
+                                <div class="text-[10px] text-slate-500 dark:text-slate-400">Mudah dinavigasi</div>
+                            </div>
+                        </div>
+
+                        <div class="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-emerald-600 to-teal-700 text-white shadow-lg">
+                            <div class="text-[11px] uppercase tracking-wider font-bold text-emerald-100 mb-3 text-center">Rumus Berpikir Pengembangan Media</div>
+                            <div class="flex flex-wrap items-center justify-center gap-2 text-xs sm:text-sm font-bold">
+                                <span class="px-3 py-1.5 rounded-xl bg-white/15 border border-white/20">TUJUAN</span>
+                                <i data-lucide="arrow-right" class="w-4 h-4 text-emerald-200"></i>
+                                <span class="px-3 py-1.5 rounded-xl bg-white/15 border border-white/20">MATERI</span>
+                                <i data-lucide="arrow-right" class="w-4 h-4 text-emerald-200"></i>
+                                <span class="px-3 py-1.5 rounded-xl bg-white/15 border border-white/20">MEDIA</span>
+                                <i data-lucide="arrow-right" class="w-4 h-4 text-emerald-200"></i>
+                                <span class="px-3 py-1.5 rounded-xl bg-white/15 border border-white/20">AKTIVITAS</span>
+                                <i data-lucide="arrow-right" class="w-4 h-4 text-emerald-200"></i>
+                                <span class="px-3 py-1.5 rounded-xl bg-white/15 border border-white/20">EVALUASI</span>
+                                <i data-lucide="arrow-right" class="w-4 h-4 text-emerald-200"></i>
+                                <span class="px-3 py-1.5 rounded-xl bg-amber-400 text-slate-900">UMPAN BALIK</span>
+                            </div>
+                        </div>
+
+                        <div class="text-center text-xs text-slate-500 dark:text-slate-400">
+                            Setiap komponen saling mengunci agar peserta didik benar-benar mengalami proses belajar bermakna.
+                        </div>
+                    </div>
+                `
+            },
+            // SLIDE 5: BAB II - E-MODUL
+            {
+                badge: "Bab II • E-Modul Pembelajaran",
+                title: "Struktur & Contoh E-Modul PAI",
+                icon: "book-open",
+                html: `
+                    <div class="flex flex-col h-full justify-between gap-3">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 flex-1">
+                            <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+                                <h4 class="font-bold text-xs sm:text-sm text-emerald-600 dark:text-emerald-400 mb-2 flex items-center gap-1.5">
+                                    <i data-lucide="list" class="w-4 h-4"></i> 14 Komponen Struktur E-Modul
+                                </h4>
+                                <div class="grid grid-cols-2 gap-x-2 gap-y-1 text-[11px] text-slate-700 dark:text-slate-300">
+                                    <div>1. Cover / Judul</div><div>8. Dalil Qur'an & Hadis</div>
+                                    <div>2. Identitas Materi</div><div>9. Contoh Penerapan</div>
+                                    <div>3. Kata Pengantar</div><div>10. Aktivitas Belajar</div>
+                                    <div>4. Petunjuk Pakai</div><div>11. Latihan Soal</div>
+                                    <div>5. Capaian & Tujuan</div><div>12. Evaluasi</div>
+                                    <div>6. Peta Konsep</div><div>13. Refleksi</div>
+                                    <div>7. Materi Inti</div><div>14. Daftar Pustaka</div>
+                                </div>
+                            </div>
+
+                            <div class="p-3.5 rounded-2xl bg-amber-50/70 dark:bg-amber-950/20 border border-amber-200/80 dark:border-amber-900/50">
+                                <h4 class="font-bold text-xs sm:text-sm text-amber-700 dark:text-amber-400 mb-2 flex items-center gap-1.5">
+                                    <i data-lucide="sparkles" class="w-4 h-4"></i> Contoh PAI: Rukun Iman (SD)
+                                </h4>
+                                <ul class="space-y-1.5 text-[11px] sm:text-xs text-slate-700 dark:text-slate-300">
+                                    <li><strong>Pengantar:</strong> Mengapa Muslim harus beriman?</li>
+                                    <li><strong>Materi:</strong> 6 rukun iman dengan bahasa sederhana.</li>
+                                    <li><strong>Aktivitas:</strong> Identifikasi perilaku cerminan iman.</li>
+                                    <li><strong>Evaluasi:</strong> 5 PG + 2 soal refleksi.</li>
+                                    <li><strong>Refleksi:</strong> Perubahan perilaku setelah belajar.</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
+                            <span class="text-[11px] font-bold text-slate-500 dark:text-slate-400 mr-1">Tools Rekomendasi:</span>
+                            <span class="px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-[11px] font-semibold">Canva</span>
+                            <span class="px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-[11px] font-semibold">Google Docs</span>
+                            <span class="px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-[11px] font-semibold">MS Word</span>
+                            <span class="px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-[11px] font-semibold">PDF</span>
+                            <span class="px-2.5 py-1 rounded-full bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300 text-[11px] font-semibold">Heyzine Flipbook</span>
+                        </div>
+                    </div>
+                `
+            },
+            // SLIDE 6: BAB III - VIDEO PEMBELAJARAN
+            {
+                badge: "Bab III • Video Pembelajaran",
+                title: "5 Struktur Video Pembelajaran Efektif",
+                icon: "video",
+                html: `
+                    <div class="flex flex-col h-full justify-between gap-3">
+                        <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300">
+                            Video tidak harus mahal. Video sederhana dengan <strong>suara jernih, alur sistematis, dan subtitle</strong> jauh lebih efektif daripada efek visual berlebihan.
+                        </p>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-5 gap-2">
+                            <div class="p-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60">
+                                <span class="text-[10px] font-bold text-emerald-600 dark:text-emerald-400">01. OPENING</span>
+                                <p class="text-[11px] mt-1">Judul, identitas & pengantar menarik.</p>
+                            </div>
+                            <div class="p-2.5 rounded-xl bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800/60">
+                                <span class="text-[10px] font-bold text-blue-600 dark:text-blue-400">02. OBJECTIVES</span>
+                                <p class="text-[11px] mt-1">Target kemampuan setelah menonton.</p>
+                            </div>
+                            <div class="p-2.5 rounded-xl bg-purple-50 dark:bg-purple-950/40 border border-purple-200 dark:border-purple-800/60">
+                                <span class="text-[10px] font-bold text-purple-600 dark:text-purple-400">03. MAIN CONTENT</span>
+                                <p class="text-[11px] mt-1">Materi inti, dalil & ilustrasi nyata.</p>
+                            </div>
+                            <div class="p-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60">
+                                <span class="text-[10px] font-bold text-amber-600 dark:text-amber-400">04. ACTIVITY</span>
+                                <p class="text-[11px] mt-1">Pertanyaan pemantik / studi kasus.</p>
+                            </div>
+                            <div class="p-2.5 rounded-xl bg-teal-50 dark:bg-teal-950/40 border border-teal-200 dark:border-teal-800/60">
+                                <span class="text-[10px] font-bold text-teal-600 dark:text-teal-400">05. CLOSING</span>
+                                <p class="text-[11px] mt-1">Kesimpulan, refleksi & arahan lanjut.</p>
+                            </div>
+                        </div>
+
+                        <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-xs">
+                            <strong class="text-emerald-600 dark:text-emerald-400">Contoh PAI – Adab kepada Orang Tua:</strong>
+                            Pembukaan (mengapa hormat?) → Dalil <em>QS. Al-Isra: 23–24</em> → Contoh nyata membantu & bicara santun → Aktivitas (sebutkan 3 perilaku berbakti) → Pesan penutup.
+                        </div>
+
+                        <div class="flex flex-wrap items-center justify-center gap-2 text-[11px] font-semibold">
+                            <span class="px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800">Canva Video</span>
+                            <span class="px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800">CapCut</span>
+                            <span class="px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800">OBS Studio</span>
+                            <span class="px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800">PPT Recording</span>
+                        </div>
+                    </div>
+                `
+            },
+            // SLIDE 7: BAB IV - PRESENTASI INTERAKTIF
+            {
+                badge: "Bab IV • Presentasi Interaktif",
+                title: "Ubah Slide Satu Arah Jadi Partisipatif",
+                icon: "presentation",
+                html: `
+                    <div class="flex flex-col h-full justify-between gap-3">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+                                <h4 class="font-bold text-xs sm:text-sm mb-2 text-emerald-600 dark:text-emerald-400">Ciri Presentasi Interaktif</h4>
+                                <ul class="space-y-1.5 text-xs text-slate-700 dark:text-slate-300">
+                                    <li>✓ Struktur jelas & teks ringkas efektif</li>
+                                    <li>✓ Visual diagram & ilustrasi pendukung</li>
+                                    <li>✓ Navigasi klik mudah & intuitif</li>
+                                    <li>✓ Memuat pertanyaan pemantik & tautan belajar</li>
+                                </ul>
+                            </div>
+                            <div class="p-3.5 rounded-2xl bg-emerald-50/60 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/60">
+                                <h4 class="font-bold text-xs sm:text-sm mb-2 text-emerald-700 dark:text-emerald-300">Contoh: Sejarah Peradaban Islam</h4>
+                                <div class="grid grid-cols-2 gap-1.5 text-[11px] text-slate-700 dark:text-slate-300">
+                                    <div><strong>S1:</strong> Judul & Pengantar</div>
+                                    <div><strong>S5:</strong> Kontribusi Ilmu</div>
+                                    <div><strong>S2:</strong> Pertanyaan Pemantik</div>
+                                    <div><strong>S6:</strong> Aktivitas Pilihan</div>
+                                    <div><strong>S3:</strong> Periode Sejarah</div>
+                                    <div><strong>S7:</strong> Refleksi Modern</div>
+                                    <div><strong>S4:</strong> Tokoh Ilmuwan</div>
+                                    <div><strong>S8:</strong> Evaluasi & Simpulan</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="p-3 rounded-2xl bg-slate-100 dark:bg-slate-800 flex flex-wrap items-center justify-center gap-2 text-xs font-semibold">
+                            <span class="text-slate-500 dark:text-slate-400 text-[11px]">Tools:</span>
+                            <span class="px-3 py-1 rounded-xl bg-white dark:bg-slate-900 shadow-sm">Canva Presentation</span>
+                            <span class="px-3 py-1 rounded-xl bg-white dark:bg-slate-900 shadow-sm">PowerPoint</span>
+                            <span class="px-3 py-1 rounded-xl bg-white dark:bg-slate-900 shadow-sm">Genially</span>
+                            <span class="px-3 py-1 rounded-xl bg-white dark:bg-slate-900 shadow-sm">Google Slides</span>
+                        </div>
+                    </div>
+                `
+            },
+            // SLIDE 8: BAB V - KUIS DIGITAL INTERAKTIF (DENGAN MINI SIMULASI)
+            {
+                badge: "Bab V • Kuis Digital (Coba Langsung!)",
+                title: "Evaluasi Bermakna & Umpan Balik Langsung",
+                icon: "help-circle",
+                html: `
+                    <div class="flex flex-col h-full justify-between gap-3">
+                        <div class="flex flex-wrap gap-1.5 text-[10px] sm:text-xs font-semibold">
+                            <span class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800">Pilihan Ganda</span>
+                            <span class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800">Benar/Salah</span>
+                            <span class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800">Menjodohkan</span>
+                            <span class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800">Isian Singkat</span>
+                            <span class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800">Berbasis Skenario</span>
+                        </div>
+
+                        <!-- Mini Kuis Interaktif dari Modul -->
+                        <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 flex-1 flex flex-col justify-center">
+                            <span class="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 uppercase mb-1">Contoh Kuis PAI • Tema: Akhlak Terpuji</span>
+                            <p class="font-bold text-sm sm:text-base text-slate-900 dark:text-white mb-3">
+                                Perilaku yang menunjukkan sikap amanah adalah ...
+                            </p>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2" id="quizOptions">
+                                <button onclick="checkMiniQuiz(this, true)" class="text-left p-2.5 rounded-xl border border-slate-300 dark:border-slate-600 hover:border-emerald-500 text-xs sm:text-sm transition active:scale-[0.98]">
+                                    <strong>A.</strong> Menyampaikan sesuatu sesuai kenyataan.
+                                </button>
+                                <button onclick="checkMiniQuiz(this, false)" class="text-left p-2.5 rounded-xl border border-slate-300 dark:border-slate-600 hover:border-emerald-500 text-xs sm:text-sm transition active:scale-[0.98]">
+                                    <strong>B.</strong> Mengambil barang tanpa izin.
+                                </button>
+                                <button onclick="checkMiniQuiz(this, false)" class="text-left p-2.5 rounded-xl border border-slate-300 dark:border-slate-600 hover:border-emerald-500 text-xs sm:text-sm transition active:scale-[0.98]">
+                                    <strong>C.</strong> Mengabaikan tanggung jawab.
+                                </button>
+                                <button onclick="checkMiniQuiz(this, false)" class="text-left p-2.5 rounded-xl border border-slate-300 dark:border-slate-600 hover:border-emerald-500 text-xs sm:text-sm transition active:scale-[0.98]">
+                                    <strong>D.</strong> Mengingkari janji.
+                                </button>
+                            </div>
+                            <div id="quizFeedback" class="mt-3 p-2.5 rounded-xl text-xs hidden"></div>
+                        </div>
+
+                        <div class="text-center text-[11px] text-slate-500 dark:text-slate-400">
+                            Tools: <strong>Google Forms • Quizizz • Wordwall • Kahoot • LearningApps</strong>
+                        </div>
+                    </div>
+                `
+            },
+            // SLIDE 9: BAB VI - WORKSHEET DIGITAL
+            {
+                badge: "Bab VI • Worksheet Digital",
+                title: "Melatih Pemahaman Lewat Praktik Nyata",
+                icon: "clipboard-list",
+                html: `
+                    <div class="flex flex-col h-full justify-between gap-3">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 flex-1">
+                            <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+                                <h4 class="font-bold text-xs sm:text-sm text-emerald-600 dark:text-emerald-400 mb-2">10 Struktur Worksheet Digital</h4>
+                                <div class="grid grid-cols-2 gap-1.5 text-[11px] text-slate-700 dark:text-slate-300">
+                                    <div>1. Identitas Siswa</div><div>6. Aktivitas / Tugas</div>
+                                    <div>2. Judul Kegiatan</div><div>7. Pertanyaan Analisis</div>
+                                    <div>3. Tujuan Belajar</div><div>8. Kolom Jawaban</div>
+                                    <div>4. Petunjuk Kerja</div><div>9. Kesimpulan</div>
+                                    <div>5. Materi Pengantar</div><div>10. Refleksi</div>
+                                </div>
+                            </div>
+                            <div class="p-3.5 rounded-2xl bg-teal-50/70 dark:bg-teal-950/25 border border-teal-200 dark:border-teal-800/60">
+                                <h4 class="font-bold text-xs sm:text-sm text-teal-700 dark:text-teal-300 mb-2">Contoh: Meneladani Rasulullah SAW</h4>
+                                <p class="text-[11px] text-slate-600 dark:text-slate-300 mb-2">Siswa membaca kasus kejujuran sehari-hari, lalu menjawab:</p>
+                                <ol class="list-decimal list-inside space-y-1 text-[11px] text-slate-700 dark:text-slate-300">
+                                    <li>Apa masalah dalam kasus tersebut?</li>
+                                    <li>Bagaimana sikap yang seharusnya?</li>
+                                    <li>Apa kaitannya dengan teladan Nabi?</li>
+                                    <li>Bagaimana penerapannya di sekolah?</li>
+                                </ol>
+                            </div>
+                        </div>
+                        <div class="flex flex-wrap items-center justify-center gap-2 text-[11px] font-semibold">
+                            <span class="px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800">Canva Worksheet</span>
+                            <span class="px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800">Google Docs</span>
+                            <span class="px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800">Google Forms</span>
+                            <span class="px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800">Liveworksheets</span>
+                        </div>
+                    </div>
+                `
+            },
+            // SLIDE 10: BAB VII - INTEGRASI MEDIA
+            {
+                badge: "Bab VII • Integrasi Media",
+                title: "Menyatukan 5 Media dalam 1 Learning Hub",
+                icon: "network",
+                html: `
+                    <div class="flex flex-col h-full justify-between gap-3">
+                        <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300">
+                            Satu jenis media saja tidak cukup memenuhi seluruh gaya belajar. Integrasikan kelimanya dalam satu paket bertema <strong>"Zakat dalam Islam"</strong>:
+                        </p>
+
+                        <div class="flex flex-col gap-2">
+                            <div class="flex items-center gap-3 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                                <span class="w-7 h-7 rounded-lg bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300 font-bold text-xs flex items-center justify-center">01</span>
+                                <div class="text-xs"><strong>01_E-Modul_Zakat.pdf:</strong> Membaca pengertian, hukum, dan jenis zakat.</div>
+                            </div>
+                            <div class="flex items-center gap-3 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                                <span class="w-7 h-7 rounded-lg bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-300 font-bold text-xs flex items-center justify-center">02</span>
+                                <div class="text-xs"><strong>02_Video_Pembelajaran.mp4:</strong> Menyaksikan contoh penerapan zakat.</div>
+                            </div>
+                            <div class="flex items-center gap-3 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                                <span class="w-7 h-7 rounded-lg bg-purple-100 dark:bg-purple-900/50 text-purple-700 dark:text-purple-300 font-bold text-xs flex items-center justify-center">03</span>
+                                <div class="text-xs"><strong>03_Presentasi_Interaktif.pdf:</strong> Mempelajari beda zakat fitrah & zakat mal.</div>
+                            </div>
+                            <div class="flex items-center gap-3 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                                <span class="w-7 h-7 rounded-lg bg-amber-100 dark:bg-amber-900/50 text-amber-700 dark:text-amber-300 font-bold text-xs flex items-center justify-center">04</span>
+                                <div class="text-xs"><strong>04_Kuis_Digital & 05_Worksheet_Zakat.pdf:</strong> Menguji & studi kasus.</div>
+                            </div>
+                        </div>
+                        <div class="text-center text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+                            Semua file + 06_Referensi terhubung dalam satu Learning Hub!
+                        </div>
+                    </div>
+                `
+            },
+            // SLIDE 11: BAB VIII - AKSESIBILITAS & USABILITY
+            {
+                badge: "Bab VIII • Aksesibilitas & Usability",
+                title: "Media Canggih Belum Tentu Mudah Digunakan",
+                icon: "smartphone",
+                html: `
+                    <div class="flex flex-col h-full justify-between gap-3">
+                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                                <div class="font-bold text-xs text-emerald-600 dark:text-emerald-400">Readability</div>
+                                <p class="text-[11px] text-slate-600 dark:text-slate-400 mt-1">Huruf jelas & kontras warna nyaman.</p>
+                            </div>
+                            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                                <div class="font-bold text-xs text-blue-600 dark:text-blue-400">Compatibility</div>
+                                <p class="text-[11px] text-slate-600 dark:text-slate-400 mt-1">Optimal di HP, tablet & komputer.</p>
+                            </div>
+                            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                                <div class="font-bold text-xs text-amber-600 dark:text-amber-400">Network Friendly</div>
+                                <p class="text-[11px] text-slate-600 dark:text-slate-400 mt-1">Ukuran file ramah kuota & sinyal.</p>
+                            </div>
+                            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                                <div class="font-bold text-xs text-purple-600 dark:text-purple-400">Navigation</div>
+                                <p class="text-[11px] text-slate-600 dark:text-slate-400 mt-1">Tombol, menu & petunjuk jelas.</p>
+                            </div>
+                            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                                <div class="font-bold text-xs text-teal-600 dark:text-teal-400">Alternative Access</div>
+                                <p class="text-[11px] text-slate-600 dark:text-slate-400 mt-1">Tersedia PDF / teks pendamping video.</p>
+                            </div>
+                            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                                <div class="font-bold text-xs text-rose-600 dark:text-rose-400">Inclusive Design</div>
+                                <p class="text-[11px] text-slate-600 dark:text-slate-400 mt-1">Bahasa lugas & deskripsi gambar.</p>
+                            </div>
+                        </div>
+
+                        <div class="p-3.5 rounded-2xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/60 text-xs">
+                            <strong>Audit Usability Cepat:</strong> Apakah siswa tahu cara membuka media? Menu mudah ditemukan? Tautan aktif? Lancar di HP? Evaluasi mudah dikerjakan?
+                        </div>
+                    </div>
+                `
+            },
+            // SLIDE 12: BAB IX - PRODUK V1
+            {
+                badge: "Bab IX • Prototipe Produk V1",
+                title: "8 Tahapan & Kriteria Produk V1",
+                icon: "rocket",
+                html: `
+                    <div class="flex flex-col h-full justify-between gap-3">
+                        <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300">
+                            <strong>Version 1 (V1)</strong> belum harus sempurna. Tujuannya adalah menghasilkan prototipe yang bisa diuji untuk memperoleh masukan dan revisi.
+                        </p>
+
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
+                            <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs"><strong>1.</strong> Materi Spesifik</div>
+                            <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs"><strong>2.</strong> Audiens</div>
+                            <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs"><strong>3.</strong> Tujuan</div>
+                            <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs"><strong>4.</strong> Konten</div>
+                            <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs"><strong>5.</strong> Buat Media</div>
+                            <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs"><strong>6.</strong> Integrasi</div>
+                            <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs"><strong>7.</strong> Pengujian</div>
+                            <div class="p-2.5 rounded-xl bg-emerald-100 dark:bg-emerald-900/40 border border-emerald-300 dark:border-emerald-700 text-emerald-800 dark:text-emerald-200 text-xs font-bold">8. Revisi</div>
+                        </div>
+
+                        <div class="p-3.5 rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/60 text-xs">
+                            <strong class="block mb-1 text-emerald-700 dark:text-emerald-300">Syarat Minimal Lulus V1:</strong>
+                            1 tema PAI jelas • Identitas & tujuan • Minimal 1 e-modul • 1 video • Presentasi • Kuis • Worksheet • Integrasi akses • Ramah perangkat • Sumber referensi valid.
+                        </div>
+                    </div>
+                `
+            },
+            // SLIDE 13: BAB IX - PRINSIP PENGGUNAAN AI
+            {
+                badge: "Bab IX • Etika & AI",
+                title: "Prinsip Bijak Menggunakan AI dalam PAI",
+                icon: "cpu",
+                html: `
+                    <div class="flex flex-col h-full justify-center gap-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div class="p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/60">
+                                <h4 class="font-bold text-sm text-emerald-700 dark:text-emerald-300 mb-2 flex items-center gap-2">
+                                    <i data-lucide="bot" class="w-4 h-4"></i> AI Boleh Membantu Untuk:
+                                </h4>
+                                <ul class="space-y-1.5 text-xs text-slate-700 dark:text-slate-300">
+                                    <li>• Menyusun kerangka materi awal</li>
+                                    <li>• Mengembangkan ide aktivitas kelas</li>
+                                    <li>• Membuat storyboard video</li>
+                                    <li>• Variasi soal & ide desain ilustrasi</li>
+                                </ul>
+                            </div>
+                            <div class="p-4 rounded-2xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/60">
+                                <h4 class="font-bold text-sm text-rose-700 dark:text-rose-300 mb-2 flex items-center gap-2">
+                                    <i data-lucide="shield-alert" class="w-4 h-4"></i> Wajib Verifikasi Manusia!
+                                </h4>
+                                <ul class="space-y-1.5 text-xs text-slate-700 dark:text-slate-300">
+                                    <li>• Ketepatan dalil Al-Qur'an & Hadis</li>
+                                    <li>• Kesahihan pendapat ulama</li>
+                                    <li>• Konsep fikih & akidah Islam</li>
+                                    <li>• Tanggung jawab akademik & pedagogis</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="p-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-center text-xs font-semibold text-slate-600 dark:text-slate-300">
+                            "AI adalah asisten kreatif, tetapi pendidik tetaplah pemegang kendali utama kebenaran ilmu."
+                        </div>
+                    </div>
+                `
+            },
+            // SLIDE 14: QUIZ INTERAKTIF LENGKAP (5 SOAL)
+            {
+                badge: "Evaluasi Mandiri • Kuis Interaktif",
+                title: "Uji Pemahaman Pertemuan 14",
+                icon: "brain-circuit",
+                html: `
+                    <div id="fullQuizWrapper" class="flex flex-col h-full justify-between gap-3">
+                        <!-- Diisi otomatis oleh renderFullQuiz() -->
+                    </div>
+                `
+            },
+            // SLIDE 15: PENUTUP
+            {
+                badge: "Bab X • Penutup",
+                title: "Pesan Utama Pertemuan 14",
+                icon: "award",
+                html: `
+                    <div class="flex flex-col items-center justify-center text-center h-full px-4 gap-4">
+                        <div class="w-16 h-16 rounded-full bg-amber-100 dark:bg-amber-900/40 text-amber-600 dark:text-amber-400 flex items-center justify-center">
+                            <i data-lucide="award" class="w-8 h-8"></i>
+                        </div>
+                        <p class="text-sm sm:text-base text-slate-700 dark:text-slate-200 max-w-xl leading-relaxed">
+                            Keberhasilan media pembelajaran bukan diukur dari seberapa banyak efek visualnya, melainkan seberapa baik ia membantu peserta didik <strong>memahami, mengamalkan, dan mengembangkan pengetahuan.</strong>
+                        </p>
+                        <div class="flex flex-wrap items-center justify-center gap-2 text-xs font-bold bg-gradient-to-r from-emerald-600 to-teal-600 text-white p-4 rounded-2xl shadow-lg max-w-2xl">
+                            <span>MATERI</span>
+                            <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                            <span>MEDIA</span>
+                            <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                            <span>PENGALAMAN BELAJAR</span>
+                            <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                            <span>KOMPETENSI</span>
+                            <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                            <span class="text-amber-300">MANFAAT</span>
+                        </div>
+                        <button onclick="goToSlide(0)" class="mt-2 px-5 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-emerald-100 dark:hover:bg-emerald-900/40 text-slate-700 dark:text-slate-200 font-semibold text-xs sm:text-sm transition inline-flex items-center gap-2">
+                            <i data-lucide="rotate-ccw" class="w-4 h-4"></i> Ulangi dari Awal
+                        </button>
+                    </div>
+                `
+            }
+        ];
+
+        let currentSlide = 0;
+        const slideContainer = document.getElementById('slideContainer');
+        const btnPrev = document.getElementById('btnPrev');
+        const btnNext = document.getElementById('btnNext');
+        const slideCounter = document.getElementById('slideCounter');
+        const progressBar = document.getElementById('progressBar');
+
+        function renderSlide(index) {
+            const slide = slidesData[index];
+            const isCover = index === 0;
+
+            slideContainer.innerHTML = `
+                <div class="slide-content flex flex-col h-full p-5 sm:p-8 inner-scroll">
+                    ${!isCover ? `
+                        <div class="flex-none mb-4 pb-3 border-b border-slate-100 dark:border-slate-800 flex items-start justify-between gap-3">
+                            <div>
+                                <span class="inline-block text-[10px] sm:text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400 mb-1">
+                                    ${slide.badge}
+                                </span>
+                                <h2 class="text-lg sm:text-2xl font-extrabold text-slate-900 dark:text-white leading-snug">
+                                    ${slide.title}
+                                </h2>
+                            </div>
+                            <div class="flex-none w-10 h-10 rounded-2xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center border border-emerald-100 dark:border-emerald-800/60">
+                                <i data-lucide="${slide.icon}" class="w-5 h-5"></i>
+                            </div>
+                        </div>
+                    ` : ''}
+                    <div class="flex-1 flex flex-col justify-center">
+                        ${slide.html}
+                    </div>
+                </div>
+            `;
+
+            // Update navigasi & indikator
+            slideCounter.textContent = `${index + 1} / ${slidesData.length}`;
+            progressBar.style.width = `${((index + 1) / slidesData.length) * 100}%`;
+            btnPrev.disabled = index === 0;
+            btnNext.disabled = index === slidesData.length - 1;
+
+            // Jika sedang di slide Quiz Interaktif Lengkap (index 13)
+            if (index === 13) {
+                renderFullQuiz();
+            }
+
+            // Render ulang Lucide Icons
+            lucide.createIcons();
+        }
+
+        function goToSlide(index) {
+            if (index < 0 || index >= slidesData.length) return;
+            playSound(index > currentSlide ? 'next' : 'prev');
+            currentSlide = index;
+            renderSlide(currentSlide);
+            closeToc();
+        }
+
+        // Mini Quiz Logic (Slide 8)
+        function checkMiniQuiz(btn, isCorrect) {
+            const buttons = document.querySelectorAll('#quizOptions button');
+            buttons.forEach(b => {
+                b.classList.remove('bg-emerald-100', 'dark:bg-emerald-900/50', 'border-emerald-500', 'bg-rose-100', 'dark:bg-rose-900/50', 'border-rose-500');
+            });
+
+            const fb = document.getElementById('quizFeedback');
+            fb.classList.remove('hidden', 'bg-emerald-100', 'text-emerald-800', 'dark:bg-emerald-900/40', 'dark:text-emerald-200', 'bg-rose-100', 'text-rose-800', 'dark:bg-rose-900/40', 'dark:text-rose-200');
+
+            if (isCorrect) {
+                playSound('correct');
+                btn.classList.add('bg-emerald-100', 'dark:bg-emerald-900/50', 'border-emerald-500');
+                fb.classList.add('bg-emerald-100', 'text-emerald-800', 'dark:bg-emerald-900/40', 'dark:text-emerald-200');
+                fb.innerHTML = '<strong>Benar!</strong> Amanah merupakan sikap dapat dipercaya dan bertanggung jawab dalam menjalankan kewajiban.';
+            } else {
+                playSound('wrong');
+                btn.classList.add('bg-rose-100', 'dark:bg-rose-900/50', 'border-rose-500');
+                fb.classList.add('bg-rose-100', 'text-rose-800', 'dark:bg-rose-900/40', 'dark:text-rose-200');
+                fb.innerHTML = '<strong>Kurang tepat.</strong> Coba periksa pilihan yang mencerminkan kejujuran dan tanggung jawab.';
+            }
+        }
+
+        /**
+         * SISTEM QUIZ INTERAKTIF LENGKAP (5 SOAL EVALUASI)
+         */
+        const fullQuizQuestions = [
+            {
+                q: "Apa perbedaan utama antara materi digital biasa dan media pembelajaran digital?",
+                options: [
+                    "Ukuran file dan resolusi gambarnya",
+                    "Fungsi pedagogis untuk membantu proses belajar",
+                    "Banyaknya animasi dan efek suara",
+                    "Harga perangkat lunak pembuatnya"
+                ],
+                answer: 1,
+                explanation: "Media pembelajaran digital dirancang dengan tujuan, aktivitas, evaluasi, dan umpan balik agar terjadi proses belajar."
+            },
+            {
+                q: "Manakah urutan 'Rumus Berpikir' pengembangan media yang benar?",
+                options: [
+                    "Media → Materi → Tujuan → Evaluasi",
+                    "Tujuan → Materi → Media → Aktivitas → Evaluasi → Umpan Balik",
+                    "Evaluasi → Aktivitas → Tujuan → Media",
+                    "Aktivitas → Umpan Balik → Materi → Tujuan"
+                ],
+                answer: 1,
+                explanation: "Pengembangan media selalu dimulai dari perumusan tujuan pembelajaran hingga pemberian umpan balik."
+            },
+            {
+                q: "Prinsip agar media mudah dibuka di smartphone dengan jaringan terbatas disebut ...",
+                options: [
+                    "Engagement",
+                    "Content Accuracy",
+                    "Accessibility",
+                    "Visual Decoration"
+                ],
+                answer: 2,
+                explanation: "Accessibility memastikan media dapat diakses oleh beragam perangkat, kondisi jaringan, dan kebutuhan siswa."
+            },
+            {
+                q: "Apa tujuan utama dari pembuatan Produk Pembelajaran Digital Versi Pertama (V1)?",
+                options: [
+                    "Langsung menjadi produk sempurna tanpa revisi",
+                    "Prototipe awal yang dapat diuji untuk masukan & perbaikan",
+                    "Menggantikan peran guru sepenuhnya di kelas",
+                    "Menjual aplikasi secara komersial"
+                ],
+                answer: 1,
+                explanation: "V1 belum harus sempurna; tujuannya agar bisa diuji, ditemukan kekurangannya, dan diperbaiki."
+            },
+            {
+                q: "Saat menggunakan AI untuk menyusun materi PAI, hal apa yang WAJIB dilakukan mahasiswa?",
+                options: [
+                    "Langsung menyalin semua hasil AI tanpa dibaca",
+                    "Menghapus daftar pustaka agar terlihat ringkas",
+                    "Memverifikasi dalil Al-Qur'an, hadis, dan konsep fikih",
+                    "Meminta AI menilai ujian mahasiswa secara otomatis"
+                ],
+                answer: 2,
+                explanation: "AI hanya asisten kreatif; kebenaran akademik dan dalil keislaman wajib diverifikasi oleh manusia."
+            }
+        ];
+
+        let quizIdx = 0;
+        let quizScore = 0;
+        let quizAnswered = false;
+
+        function renderFullQuiz() {
+            const wrapper = document.getElementById('fullQuizWrapper');
+            if (!wrapper) return;
+
+            if (quizIdx >= fullQuizQuestions.length) {
+                const percent = Math.round((quizScore / fullQuizQuestions.length) * 100);
+                wrapper.innerHTML = `
+                    <div class="flex flex-col items-center justify-center text-center h-full gap-4 py-4">
+                        <div class="w-16 h-16 rounded-full bg-emerald-100 dark:bg-emerald-900/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+                            <i data-lucide="trophy" class="w-8 h-8"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-extrabold text-slate-900 dark:text-white">Kuis Selesai!</h3>
+                            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
+                                Skor kamu: <strong class="text-emerald-600 dark:text-emerald-400">${quizScore} / ${fullQuizQuestions.length}</strong> (${percent}%)
+                            </p>
+                        </div>
+                        <div class="px-4 py-2 rounded-xl text-xs font-semibold ${percent >= 80 ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300' : 'bg-amber-50 text-amber-700 dark:bg-amber-950/50 dark:text-amber-300'}">
+                            ${percent >= 80 ? 'Luar biasa! Pemahamanmu tentang pengembangan media sudah sangat baik.' : 'Bagus! Coba ulas kembali beberapa bab untuk hasil lebih maksimal.'}
+                        </div>
+                        <button onclick="resetFullQuiz()" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs sm:text-sm transition active:scale-95">
+                            <i data-lucide="rotate-ccw" class="w-4 h-4"></i> Ulangi Kuis
+                        </button>
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            const item = fullQuizQuestions[quizIdx];
+            quizAnswered = false;
+
+            wrapper.innerHTML = `
+                <div class="flex items-center justify-between text-xs font-bold">
+                    <span class="px-2.5 py-1 rounded-lg bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300">
+                        Soal ${quizIdx + 1} dari ${fullQuizQuestions.length}
+                    </span>
+                    <span class="text-slate-500 dark:text-slate-400">Skor: ${quizScore}</span>
+                </div>
+
+                <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 flex-1 flex flex-col justify-center">
+                    <p class="font-bold text-sm sm:text-base text-slate-900 dark:text-white mb-3 leading-snug">
+                        ${item.q}
+                    </p>
+                    <div class="grid grid-cols-1 gap-2" id="fullQuizOptions">
+                        ${item.options.map((opt, i) => `
+                            <button onclick="answerFullQuiz(${i}, this)" class="text-left p-2.5 rounded-xl border border-slate-300 dark:border-slate-600 hover:border-emerald-500 text-xs sm:text-sm transition active:scale-[0.99]">
+                                <strong>${String.fromCharCode(65 + i)}.</strong> ${opt}
+                            </button>
+                        `).join('')}
+                    </div>
+                    <div id="fullQuizFb" class="mt-3 p-2.5 rounded-xl text-xs hidden"></div>
+                </div>
+
+                <div class="flex justify-end">
+                    <button id="btnNextQuestion" onclick="nextFullQuiz()" disabled class="px-4 py-2 rounded-xl bg-emerald-600 disabled:opacity-40 text-white text-xs font-bold transition">
+                        ${quizIdx === fullQuizQuestions.length - 1 ? 'Lihat Skor' : 'Soal Berikutnya'} →
+                    </button>
+                </div>
+            `;
+        }
+
+        function answerFullQuiz(selectedIdx, btn) {
+            if (quizAnswered) return;
+            quizAnswered = true;
+
+            const item = fullQuizQuestions[quizIdx];
+            const buttons = document.querySelectorAll('#fullQuizOptions button');
+            const fb = document.getElementById('fullQuizFb');
+            const btnNextQ = document.getElementById('btnNextQuestion');
+
+            buttons.forEach((b, i) => {
+                b.disabled = true;
+                if (i === item.answer) {
+                    b.classList.add('bg-emerald-100', 'dark:bg-emerald-900/50', 'border-emerald-500');
+                }
+            });
+
+            fb.classList.remove('hidden');
+            if (selectedIdx === item.answer) {
+                quizScore++;
+                playSound('correct');
+                fb.classList.add('bg-emerald-100', 'text-emerald-800', 'dark:bg-emerald-900/40', 'dark:text-emerald-200');
+                fb.innerHTML = `<strong>Benar!</strong> ${item.explanation}`;
+            } else {
+                playSound('wrong');
+                btn.classList.add('bg-rose-100', 'dark:bg-rose-900/50', 'border-rose-500');
+                fb.classList.add('bg-rose-100', 'text-rose-800', 'dark:bg-rose-900/40', 'dark:text-rose-200');
+                fb.innerHTML = `<strong>Kurang tepat.</strong> ${item.explanation}`;
+            }
+
+            btnNextQ.disabled = false;
+        }
+
+        function nextFullQuiz() {
+            playSound('next');
+            quizIdx++;
+            renderFullQuiz();
+        }
+
+        function resetFullQuiz() {
+            playSound('click');
+            quizIdx = 0;
+            quizScore = 0;
+            renderFullQuiz();
+        }
+
+        // Navigasi Tombol Bawah
+        btnPrev.addEventListener('click', () => goToSlide(currentSlide - 1));
+        btnNext.addEventListener('click', () => goToSlide(currentSlide + 1));
+
+        // Navigasi Keyboard (Arrow Left / Right)
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight') goToSlide(currentSlide + 1);
+            if (e.key === 'ArrowLeft') goToSlide(currentSlide - 1);
+        });
+
+        // Navigasi Touch Swipe (Mobile Friendly)
+        let touchStartX = 0;
+        let touchEndX = 0;
+        slideContainer.addEventListener('touchstart', (e) => {
+            touchStartX = e.changedTouches[0].screenX;
+        }, { passive: true });
+        slideContainer.addEventListener('touchend', (e) => {
+            touchEndX = e.changedTouches[0].screenX;
+            const diff = touchStartX - touchEndX;
+            if (Math.abs(diff) > 55) {
+                if (diff > 0 && currentSlide < slidesData.length - 1) goToSlide(currentSlide + 1);
+                if (diff < 0 && currentSlide > 0) goToSlide(currentSlide - 1);
+            }
+        }, { passive: true });
+
+        // Toggle Dark Mode
+        const btnTheme = document.getElementById('btnTheme');
+        const themeIcon = document.getElementById('themeIcon');
+        btnTheme.addEventListener('click', () => {
+            const html = document.documentElement;
+            html.classList.toggle('dark');
+            const isDark = html.classList.contains('dark');
+            themeIcon.setAttribute('data-lucide', isDark ? 'sun' : 'moon');
+            lucide.createIcons();
+            playSound('toggle');
+        });
+
+        // Toggle Sound Effect
+        const btnSound = document.getElementById('btnSound');
+        const soundIcon = document.getElementById('soundIcon');
+        btnSound.addEventListener('click', () => {
+            soundEnabled = !soundEnabled;
+            soundIcon.setAttribute('data-lucide', soundEnabled ? 'volume-2' : 'volume-x');
+            btnSound.classList.toggle('text-slate-400', !soundEnabled);
+            btnSound.classList.toggle('text-emerald-600', soundEnabled);
+            lucide.createIcons();
+            if (soundEnabled) playSound('toggle');
+        });
+
+        // Daftar Isi (TOC) Overlay
+        const tocOverlay = document.getElementById('tocOverlay');
+        const tocList = document.getElementById('tocList');
+        const btnMenu = document.getElementById('btnMenu');
+        const btnCloseToc = document.getElementById('btnCloseToc');
+
+        function buildToc() {
+            tocList.innerHTML = slidesData.map((s, i) => `
+                <button onclick="goToSlide(${i})" class="flex items-center gap-2.5 p-2.5 rounded-xl text-left border ${i === currentSlide ? 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/50' : 'border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/70'} transition">
+                    <span class="flex-none w-6 h-6 rounded-lg bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300 text-xs font-bold flex items-center justify-center">${i + 1}</span>
+                    <div class="overflow-hidden">
+                        <div class="text-[10px] text-slate-400 truncate">${s.badge}</div>
+                        <div class="text-xs font-semibold truncate">${s.title}</div>
+                    </div>
+                </button>
+            `).join('');
+        }
+
+        function closeToc() {
+            tocOverlay.classList.add('hidden');
+            tocOverlay.classList.remove('flex');
+        }
+
+        btnMenu.addEventListener('click', () => {
+            playSound('click');
+            buildToc();
+            tocOverlay.classList.remove('hidden');
+            tocOverlay.classList.add('flex');
+        });
+
+        btnCloseToc.addEventListener('click', closeToc);
+        tocOverlay.addEventListener('click', (e) => {
+            if (e.target === tocOverlay) closeToc();
+        });
+
+        // Inisialisasi awal
+        renderSlide(currentSlide);
+    </script>
+</body>
+</html>
